@@ -1,0 +1,42 @@
+metadata:
+  id: drift-matrix-2026-12-15
+  type: EvaluationLog
+  gemara-version: v1.6.0
+  description: Weekly drift check for control CTL-02 (SDK tracks the latest specification release).
+  author:
+    id: drift-matrix
+    name: scripts/drift_matrix.py
+    type: Software
+  mapping-references:
+    - id: gemara-dogfood-controls
+      title: CI self-checks for the Gemara project - controls
+      version: 0.1.0
+      url: file://catalogs/gemara-ci-controls.yaml
+target:
+  id: go-gemara
+  name: go-gemara
+  type: Software
+  uri: https://github.com/gemaraproj/go-gemara
+result: Needs Review
+evaluations:
+  - name: SDK tracks the latest specification release
+    result: Needs Review
+    message: "go-gemara main (3ef3eef) builds from spec v1.5.0; latest spec tag is v1.6.0. Either regenerate, or record why the SDK stays on the older version."
+    control:
+      reference-id: gemara-dogfood-controls
+      entry-id: CTL-02
+    assessment-logs:
+      - requirement:
+          reference-id: gemara-dogfood-controls
+          entry-id: CTL-02.01
+        description: Compare gemara.SchemaVersion on go-gemara main with the latest semver tag of gemaraproj/gemara.
+        result: Needs Review
+        message: "go-gemara main (3ef3eef) builds from spec v1.5.0; latest spec tag is v1.6.0. Either regenerate, or record why the SDK stays on the older version."
+        applicability: [scheduled]
+        steps:
+          - read SchemaVersion from go-gemara version.go
+          - list semver tags of gemaraproj/gemara
+          - compare the two versions
+        steps-executed: 3
+        start: 2026-12-15T12:39:50Z
+        end: 2026-12-15T12:39:51Z

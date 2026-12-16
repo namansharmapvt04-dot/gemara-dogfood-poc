@@ -1,0 +1,26 @@
+name: dogfood
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "23 4 * * 1"   # weekly drift check (control CTL-02)
+permissions:
+  contents: read
+jobs:
+  vet-and-drift:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: go install cuelang.org/go/cmd/cue@v0.18.0
+      - run: python scripts/drift_matrix.py
+      - run: ./scripts/validate.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-logs
+          path: evaluations/

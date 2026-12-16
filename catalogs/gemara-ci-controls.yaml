@@ -1,0 +1,83 @@
+title: CI self-checks for the Gemara project - controls
+metadata:
+  id: gemara-dogfood-controls
+  type: ControlCatalog
+  gemara-version: v1.6.0
+  version: 0.1.0
+  description: >-
+    Controls that would catch each drift threat automatically. CTL-01 records a check the project already decided
+    on in ADR-0005; the others are proposals.
+  author:
+    id: namansharmapvt04-dot
+    name: Naman Sharma
+    type: Human
+  draft: true
+  mapping-references:
+    - id: gemara-dogfood-threats
+      title: Drift between the Gemara specifications, SDK and documentation - threats
+      version: 0.1.0
+      url: file://catalogs/gemara-drift-threats.yaml
+  applicability-groups:
+    - id: every-change
+      title: Every pull request
+      description: Runs on each pull request to the specifications or go-gemara.
+    - id: release
+      title: Every release
+      description: Runs when a release of the specifications or an SDK is tagged.
+    - id: scheduled
+      title: Weekly
+      description: Runs on a weekly schedule, independent of changes.
+groups:
+  - id: ci
+    title: Continuous integration self-checks
+    description: Checks that run without a person and leave an evaluation log.
+controls:
+  - id: CTL-01
+    title: Generated types match the schemas
+    objective: The Go types in go-gemara always match the CUE schemas they were generated from.
+    group: ci
+    assessment-requirements:
+      - id: CTL-01.01
+        text: CI MUST regenerate the Go types from the pinned schema version and fail if the result differs from the committed generated_types.go.
+        applicability: [every-change]
+    threats:
+      - reference-id: gemara-dogfood-threats
+        entries:
+          - reference-id: THR-01
+  - id: CTL-02
+    title: The SDK tracks the latest specification release
+    objective: Users of the newest specification release have an SDK generated from it, or a recorded reason why not.
+    group: ci
+    assessment-requirements:
+      - id: CTL-02.01
+        text: A scheduled job MUST compare gemara.SchemaVersion on go-gemara's main branch with the latest specification tag and record the result in an evaluation log.
+        applicability: [scheduled, release]
+    threats:
+      - reference-id: gemara-dogfood-threats
+        entries:
+          - reference-id: THR-02
+  - id: CTL-03
+    title: SDK and schema agree on every published example
+    objective: go-gemara accepts exactly the documents that cue vet accepts.
+    group: ci
+    assessment-requirements:
+      - id: CTL-03.01
+        text: An SDK test MUST load every example from the specifications repository and the website, and fail when the SDK and cue vet disagree on any of them.
+        applicability: [every-change]
+    threats:
+      - reference-id: gemara-dogfood-threats
+        entries:
+          - reference-id: THR-03
+          - reference-id: THR-04
+  - id: CTL-04
+    title: Tutorials pin tool versions that CI has tested
+    objective: Every tool version a tutorial asks readers to install has passed the tutorial's steps in CI.
+    group: ci
+    assessment-requirements:
+      - id: CTL-04.01
+        text: CI MUST run each tutorial's commands with the tool versions the tutorial names, weekly and on every change to the tutorial.
+        applicability: [every-change, scheduled]
+    threats:
+      - reference-id: gemara-dogfood-threats
+        entries:
+          - reference-id: THR-05

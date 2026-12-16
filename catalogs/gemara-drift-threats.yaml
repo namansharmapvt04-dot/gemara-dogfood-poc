@@ -1,0 +1,67 @@
+title: Drift between the Gemara specifications, SDK and documentation - threats
+metadata:
+  id: gemara-dogfood-threats
+  type: ThreatCatalog
+  gemara-version: v1.6.0
+  version: 0.1.0
+  description: >-
+    Failure modes of the Gemara project itself, each tied to the capability it would break. Entries THR-03 and
+    THR-05 come from newcomer friction reported on the website repository.
+  author:
+    id: namansharmapvt04-dot
+    name: Naman Sharma
+    type: Human
+  draft: true
+  mapping-references:
+    - id: gemara-dogfood-capabilities
+      title: go-gemara and the Gemara specifications - capabilities
+      version: 0.1.0
+      url: file://catalogs/go-gemara-capabilities.yaml
+groups:
+  - id: drift
+    title: Drift
+    description: Two parts of the project that should agree stop agreeing, and nothing catches it.
+threats:
+  - id: THR-01
+    title: Generated types drift from the schemas
+    description: A schema changes but the generated Go types are not regenerated, so the SDK reads or writes documents the schema no longer describes.
+    group: drift
+    capabilities:
+      - reference-id: gemara-dogfood-capabilities
+        entries:
+          - reference-id: SDK-01
+  - id: THR-02
+    title: The SDK ships from an older specification version
+    description: A go-gemara release is generated from a schema version older than the latest specification release, so users of the newest spec get an SDK that does not know its changes.
+    group: drift
+    capabilities:
+      - reference-id: gemara-dogfood-capabilities
+        entries:
+          - reference-id: SDK-01
+          - reference-id: SPEC-01
+  - id: THR-03
+    title: The SDK accepts documents the schema rejects
+    description: A plain file path in a mapping reference is opened by go-gemara's fetchers but rejected by cue vet, and the docs say it is allowed (gemaraproj/website#81).
+    group: drift
+    capabilities:
+      - reference-id: gemara-dogfood-capabilities
+        entries:
+          - reference-id: SDK-02
+          - reference-id: SPEC-01
+          - reference-id: SPEC-02
+  - id: THR-04
+    title: Documentation examples stop validating
+    description: A schema change makes a published example fail cue vet, and readers copying it get errors they cannot explain.
+    group: drift
+    capabilities:
+      - reference-id: gemara-dogfood-capabilities
+        entries:
+          - reference-id: SPEC-02
+  - id: THR-05
+    title: Tutorial tool versions go stale
+    description: A tutorial names a tool version that no longer works with the latest tools, for example Go 1.25 while cue@latest needs Go 1.26 (gemaraproj/website#79).
+    group: drift
+    capabilities:
+      - reference-id: gemara-dogfood-capabilities
+        entries:
+          - reference-id: SPEC-02

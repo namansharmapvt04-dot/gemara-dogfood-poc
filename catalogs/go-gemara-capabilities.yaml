@@ -1,0 +1,42 @@
+title: go-gemara and the Gemara specifications - capabilities
+metadata:
+  id: gemara-dogfood-capabilities
+  type: CapabilityCatalog
+  gemara-version: v1.6.0
+  version: 0.1.0
+  description: >-
+    What the Gemara specifications and the go-gemara SDK do, written as a Layer 2 capability catalog so that
+    failure modes (threats) and CI self-checks (controls) can point at them. A dogfooding proof of concept.
+  author:
+    id: namansharmapvt04-dot
+    name: Naman Sharma
+    type: Human
+  draft: true
+groups:
+  - id: spec
+    title: Gemara specifications
+    description: The CUE schemas and the documentation that teaches them.
+  - id: sdk
+    title: go-gemara SDK
+    description: The Go SDK generated from the CUE schemas.
+capabilities:
+  - id: SPEC-01
+    title: CUE schemas for every artifact type
+    description: Each Gemara artifact type is defined as a CUE schema and published to the CUE Central Registry as github.com/gemaraproj/gemara.
+    group: spec
+  - id: SPEC-02
+    title: Documented examples and tutorials
+    description: The website teaches the model through YAML examples and step-by-step tutorials that readers validate with cue vet.
+    group: spec
+  - id: SDK-01
+    title: Go types generated from the schemas
+    description: go-gemara's types are generated from a pinned schema version and the SDK exposes that version as gemara.SchemaVersion.
+    group: sdk
+  - id: SDK-02
+    title: Loading documents through fetchers
+    description: Documents are loaded through the File, HTTP and URI fetchers and decoded into the generated types.
+    group: sdk
+  - id: SDK-03
+    title: Conversion to other formats
+    description: gemaraconv converts Gemara artifacts to OSCAL, SARIF and Markdown.
+    group: sdk
